@@ -6,14 +6,13 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
 )
 
 type Instance struct {
-	Id       uuid.UUID `json:"id"`
-	ServerId uuid.UUID `json:"server_id"`
-	Name     string    `json:"name"`
-	Token    string    `json:"token"`
+	Id       string `json:"id"`
+	ServerId string `json:"server_id"`
+	Name     string `json:"name"`
+	Token    string `json:"token"`
 }
 
 func healthHandler(c *gin.Context) {
@@ -23,7 +22,8 @@ func healthHandler(c *gin.Context) {
 }
 
 func listInstancesHandler(c *gin.Context) {
-	rows, err := database.DB.Query("SELECT * FROM public.instances LIMIT 15")
+	log.Default().Println("📋 Listing instances...")
+	rows, err := database.DB.Query("SELECT id, server_id, name, token FROM public.instances LIMIT 15")
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

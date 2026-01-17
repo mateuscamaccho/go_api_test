@@ -1,8 +1,10 @@
 package database
 
 import (
+	"api_go/pkg/config"
 	"database/sql"
 	"fmt"
+	"log"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -11,22 +13,32 @@ import (
 var DB *sql.DB
 
 func Connect() error {
-	dsn := "postgres://postgres:fVuj7cJgzApOAe83@5.161.205.205/evolutionv2_lb?sslmode=disable"
+	cfg := config.LoadConfig()
 
-	db, error := sql.Open("pgx", dsn)
-	if error != nil {
-		return fmt.Errorf("failed to open database: %w", error)
+	dsn := cfg.DatabaseURL
+	if dsn == "" {
+		return fmt.Errorf("DATABASE_URL not set")
 	}
 
-	db.SetMaxOpenConns(25)
-	db.SetMaxIdleConns(25)
-	db.SetConnMaxLifetime(5 * time.Minute)
+	log.Println("🔌 Connecting to Postgres...")
 
+	db, err := sql.Open("pgx", dsn)
+	if err != nil {
+		return fmt.Errorf("failed to open database: %w", err)
+	}
+
+	// Pool config
+	db.SetMaxOpenConns(25)
+	db.SetMaxIdleConns(10)
+	db.SetConnMaxLifetime(5 * time.Minute)
+	db.SetConnMaxIdleTime(2 * time.Minute)
+
+	// Test real connection
 	if err := db.Ping(); err != nil {
 		return fmt.Errorf("failed to ping database: %w", err)
 	}
 
 	DB = db
-	fmt.Println("✅ Connected to Postgres")
+	log.Println("✅ Connected to Postgres successfully")
 	return nil
 }
