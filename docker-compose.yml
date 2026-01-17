@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  app:
+    # Usamos a imagem oficial completa (não-alpine) que já tem GCC/CGO
+    image: golang:latest
+    container_name: WhatsappICOM
+    
+    # Mantém o container rodando para você entrar nele
+    command: tail -f /dev/null
+    
+    volumes:
+      # Mapeia a pasta do Windows para dentro do Linux
+      - .:/app
+      
+      # TRUQUE: Volume isolado para o banco de dados (evita travamento no Windows)
+      # O arquivo 'store.db' ficará oculto nesse volume, mas seguro.
+      #- sqlite_data:/app/store
+    
+    working_dir: /app
+
+volumes:
+  sqlite_data:

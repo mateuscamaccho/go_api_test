@@ -1,0 +1,9 @@
+FROM golang:latest
+
+# Instala o GCC (obrigatório para SQLite funcionar com Go)
+RUN apk add --no-cache gcc musl-dev
+
+WORKDIR /app
+
+# Mantém o container ligado esperando seus comandos
+CMD ["tail", "-f", "/dev/null"]
